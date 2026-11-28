@@ -1,28 +1,23 @@
-import pygame
+from pathlib import Path
 import sys
-sys.path.append("code")
-from config import *
+
+# The original classroom project uses sibling modules in the code folder.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "code"))
+
+import pygame
+from config import screen_height, screen_width, side_panel
 from menu import Menu
 
-pygame.init()
-screen = pygame.display.set_mode((screen_width + side_panel, screen_height))
-menu = Menu(screen,screen_width,screen_height)
-pygame.display.set_caption("Beehive")
 
-def iniciar():
-    running = True
-    while running:
-    
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
+def main():
+    pygame.init()
+    try:
+        screen = pygame.display.set_mode((screen_width + side_panel, screen_height))
+        pygame.display.set_caption("Beehive")
+        Menu(screen, screen_width, screen_height).menu_inicial()
+    finally:
+        pygame.quit()
 
-        menu.menu_inicial()
 
-        pygame.display.flip()
-
-        clock.tick(60) 
-
-    pygame.quit()
-
-iniciar()
+if __name__ == "__main__":
+    main()

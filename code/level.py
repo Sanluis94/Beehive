@@ -37,14 +37,11 @@ class Level:
         self.turret_group = pygame.sprite.Group()
 
         self.pillbox_button = Button(self.screen,screen_width + 30, 140 , load_image("towers/defence_pillbox.png"),True)
-        self.artillery_button = Button(self.screen,screen_width + 30, 180 , load_image("towers/defence_artillery.png"),True)
-        self.mines_button = Button(self.screen,screen_width + 30, 240 , load_image("towers/defence_mines.png"),True)
         self.cancel_button = Button(self.screen,screen_width + 30, 180 , load_image("levels/cancel_button.png"),True)
         self.upgrade_button = Button(self.screen,screen_width + 100, 180 , load_image("levels/upgrade_button.png"),True)
         self.begin_button = Button(self.screen,screen_width + 100, 250 , load_image("levels/begin_button.png"),True)
         self.restart_button = Button(self.screen,310, 300 , load_image("levels/restart_button.png"),True)
         self.fast_forward_button = Button(self.screen,screen_width + 100, 250 , load_image("levels/fast_forward_button.png"),False)
-        self.return_button = Button(self.screen,screen_width + 200, 0 , load_image("levels/fast_forward_button.png"),False)
         self.heart = load_image("levels/heart.png")
         self.coin = load_image("levels/coin.png")
 
@@ -63,10 +60,13 @@ class Level:
         self.draw_text("LEVEL: " + str(self.background.level),self.text_font,"grey100",screen_width + 10,100)
         self.screen.blit(self.heart,(screen_width+10,35))
         self.draw_text(str(self.background.health),self.text_font,"grey100",screen_width + 50,40)
+        self.draw_text("ESC: menu", self.text_font, "grey100", screen_width + 10, 355)
         self.screen.blit(self.coin,(screen_width+ 10, 65))
         self.draw_text(str(self.background.money),self.text_font,"grey100",screen_width + 50,70) 
     
     def create_tower(self,mouse_pos):
+        if not (0 <= mouse_pos[0] < screen_width and 0 <= mouse_pos[1] < screen_height):
+            return
         self.mouse_tile_x = mouse_pos[0] // tile_size
         self.mouse_tile_y = mouse_pos[1] // tile_size
         self.mouse_tile_num = (self.mouse_tile_y * horizontal_tile_number) + self.mouse_tile_x
@@ -116,10 +116,12 @@ class Level:
   
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    self.running = False
+                    raise SystemExit
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    return
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                    self.mouse_pos = pygame.mouse.get_pos()
-                    if self.mouse_pos[0]< screen_width and self.mouse_pos[1]<screen_height:
+                    self.mouse_pos = event.pos
+                    if 0 <= self.mouse_pos[0] < screen_width and 0 <= self.mouse_pos[1] < screen_height:
                         self.selected_turret = None
                         self.clear_selection()
                         if self.placing_turrets:
@@ -130,7 +132,7 @@ class Level:
 
             self.background.draw()
 
-            if self.game_over == False:
+            if not self.game_over:
                 if self.background.health <= 0:
                     self.game_over = True
                     self.game_outcome = -1
@@ -168,10 +170,8 @@ class Level:
 
                 self.screen.blit(self.coin,(screen_width+ 260, 130))
                 self.draw_text(str(buy_cost),self.text_font,"grey100",screen_width + 215,135)
-                if self.pillbox_button.draw() or self.artillery_button.draw() or self.mines_button.draw():
+                if not self.placing_turrets and self.pillbox_button.draw():
                     self.placing_turrets = True
-                if self.return_button.draw():
-                    pass
 
                 if self.placing_turrets:
                     self.cursor_rect = load_image("towers/defence_pillbox.png").get_rect()
@@ -185,9 +185,9 @@ class Level:
                     if self.selected_turret.upgrade_level < turret_levels:
                         self.screen.blit(self.coin,(screen_width+ 260, 190))
                         self.draw_text(str(upgrade_cost),self.text_font,"grey100",screen_width + 215,195)
-                        if self.upgrade_button.draw():
-                            if self.background.money >= upgrade_cost:
-                                self.selected_turret.upgrade()
+                        if self.upgrade_button.draw() and self.background.money >= upgrade_cost:
+                            self.selected_turret.upgrade()
+                            self.background.money -= upgrade_cost
             else:
                 pygame.draw.rect(self.screen, "dodgerblue",(200,200,400,200),border_radius = 30)
                 if self.game_outcome == -1:
@@ -212,19 +212,3 @@ class Level:
 
             clock.tick(60) 
 
-        pygame.quit()
-        
-    def level_2(self):
-        while self.running:
-  
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    self.running = False
-
-            self.background.draw()
-            
-            pygame.display.flip()
-
-            clock.tick(60) 
-
-        pygame.quit()

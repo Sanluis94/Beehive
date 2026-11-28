@@ -10,7 +10,7 @@ class Menu:
         self.screen_width = screen_width
         self.screen_height =screen_height
         self.screen =screen
-        self.nivel = Level(self.screen)
+
 
     def menu_inicial(self):
 
@@ -47,23 +47,10 @@ class Menu:
         
         #FUNÇÃO PARA SELECIONAR FASES
 
-        def seleciona_fase():
+        def iniciar_partida():
+            Level(self.screen).level_1()
 
-            #MENU INTEGRANTES DO PROJETO
-            menu_selecaofase = pygame_menu.Menu("Seleção de fase", self.screen_width, self.screen_height, theme=pygame_menu.themes.THEME_DARK)
-
-            #ADICIONA OS BOTÕES DE SELEÇÃO DE FASE
-            menu_selecaofase.add.button("Fase 1", self.nivel.level_1)
-            menu_selecaofase.add.button("Fase 2", self.nivel.level_2)
-
-            #BOTÃO VOLTAR MENU
-            menu_selecaofase.add.button("Voltar", menu)
-
-            #EXECUTA O MENU INTEGRANTES
-            menu_selecaofase.mainloop(self.screen)
-
-        #ITENS CLICAVEIS DO MENU
-        menu.add.button("Iniciar Jogo", seleciona_fase)
+        menu.add.button("Iniciar Jogo", iniciar_partida)
         menu.add.button("Integrantes", mostrar_integrantes)
         menu.add.button("Sair", pygame_menu.events.EXIT)
 
