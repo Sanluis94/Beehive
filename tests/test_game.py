@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
 from types import SimpleNamespace
 
@@ -11,7 +13,7 @@ sys.path.insert(0, str(ROOT / "code"))
 
 import pygame
 from assets import load_image
-from config import kill_reward, level_complete_reward, total_levels
+from config import horizontal_tile_number, kill_reward, level_complete_reward, tile_size, total_levels
 from enemies import Enemy
 from level import Level
 
@@ -66,6 +68,36 @@ class GameTests(unittest.TestCase):
         self.level.create_tower((-1, 0))
         self.level.create_tower((960, 704))
         self.assertFalse(self.level.turret_group)
+
+
+    def test_placement_uses_same_rule_as_preview_and_prevents_duplicates(self):
+        tiles = self.level.background.tile_map
+        index = tiles.index(7)
+        x, y = index % horizontal_tile_number, index // horizontal_tile_number
+        point = (x * tile_size, y * tile_size)
+        self.assertEqual(self.level.placement_status(point), ((x, y), None))
+        self.assertTrue(self.level.create_tower(point))
+        self.assertEqual(self.level.placement_status(point), ((x, y), "Tile already occupied"))
+        self.assertFalse(self.level.create_tower(point))
+        self.assertEqual(len(self.level.turret_group), 1)
+
+    def test_preview_distinguishes_terrain_and_off_map(self):
+        index = next(i for i, value in enumerate(self.level.background.tile_map) if value != 7)
+        point = (index % horizontal_tile_number * tile_size, index // horizontal_tile_number * tile_size)
+        self.assertEqual(self.level.placement_status(point)[1], "Not a buildable tile")
+        self.assertEqual(self.level.placement_status((-1, 0)), (None, "Choose a tile on the map"))
+        self.assertFalse(self.level.create_tower(point))
+        self.level.draw_placement_preview(point)
+
+    def test_entry_point_renders_opening_level_from_another_directory(self):
+        with tempfile.TemporaryDirectory() as outside:
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "main.py"), "--check"],
+                cwd=outside, env=os.environ.copy(), capture_output=True,
+                text=True, timeout=15, check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Beehive opening level OK:", result.stdout)
 
 
 if __name__ == "__main__":
