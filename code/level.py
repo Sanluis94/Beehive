@@ -47,6 +47,7 @@ class Level:
 
         self.text_font = pygame.font.SysFont("Consolas",24,bold=True)
         self.large_font = pygame.font.SysFont("Consolas",36)
+        self.hint_font = pygame.font.SysFont("Consolas", 18)
         
     def draw_text(self,text,font,text_col,x,y):
         img = font.render(text,True,text_col)
@@ -57,30 +58,61 @@ class Level:
         pygame.draw.rect(self.screen,"maroon", (screen_width,0,side_panel,screen_height))
         pygame.draw.rect(self.screen,"grey0", (screen_width,0,side_panel,400),2)
         self.draw_text("Beehive",self.large_font,"yellow",screen_width,400)
-        self.draw_text("LEVEL: " + str(self.background.level),self.text_font,"grey100",screen_width + 10,100)
+        world = self.background
+        self.draw_text(f"Wave: {world.level}/{total_levels}", self.text_font, "grey100", screen_width + 10, 100)
+        resolved = world.killed_enemies + world.missed_enemies
+        status = f"Resolved: {resolved}/{len(world.enemy_list)}" if self.level_started else "Ready to start wave"
+        if self.game_over:
+            status = f"Resolved: {resolved}/{len(world.enemy_list)}"
+        self.draw_text(status, self.hint_font, "grey100", screen_width + 10, 315)
         self.screen.blit(self.heart,(screen_width+10,35))
         self.draw_text(str(self.background.health),self.text_font,"grey100",screen_width + 50,40)
         self.draw_text("ESC: menu", self.text_font, "grey100", screen_width + 10, 355)
         self.screen.blit(self.coin,(screen_width+ 10, 65))
         self.draw_text(str(self.background.money),self.text_font,"grey100",screen_width + 50,70) 
     
-    def create_tower(self,mouse_pos):
-        if not (0 <= mouse_pos[0] < screen_width and 0 <= mouse_pos[1] < screen_height):
-            return
-        self.mouse_tile_x = mouse_pos[0] // tile_size
-        self.mouse_tile_y = mouse_pos[1] // tile_size
-        self.mouse_tile_num = (self.mouse_tile_y * horizontal_tile_number) + self.mouse_tile_x
+    def placement_status(self, mouse_pos):
+        """Return a tile coordinate and the reason it cannot be used, if any."""
+        x, y = mouse_pos
+        if not (0 <= x < screen_width and 0 <= y < screen_height):
+            return None, "Choose a tile on the map"
+        tile = x // tile_size, y // tile_size
+        tile_x, tile_y = tile
+        tile_index = tile_y * horizontal_tile_number + tile_x
+        if self.background.tile_map[tile_index] != 7:
+            return tile, "Not a buildable tile"
+        if any(tile == (tower.tile_x, tower.tile_y) for tower in self.turret_group):
+            return tile, "Tile already occupied"
+        if self.background.money < buy_cost:
+            return tile, "Not enough coins"
+        return tile, None
 
-        if self.background.tile_map[self.mouse_tile_num] == 7:
-            self.free_space = True
-            for turret in self.turret_group:
-                if (self.mouse_tile_x,self.mouse_tile_y) == (turret.tile_x, turret.tile_y):
-                    self.free_space = False
-            if self.free_space:
-                self.turret = Turret(self.screen,load_image("towers/defence_pillbox.png"),self.mouse_tile_x,self.mouse_tile_y)
-                self.turret_group.add(self.turret)
-                self.background.money -= buy_cost
-        
+    def create_tower(self, mouse_pos):
+        tile, reason = self.placement_status(mouse_pos)
+        if reason is not None:
+            return False
+        tower = Turret(
+            self.screen, load_image("towers/defence_pillbox.png"), *tile
+        )
+        self.turret_group.add(tower)
+        self.background.money -= buy_cost
+        return True
+
+    def draw_placement_preview(self, mouse_pos):
+        tile, reason = self.placement_status(mouse_pos)
+        if tile is not None:
+            tile_x, tile_y = tile
+            pygame.draw.rect(
+                self.screen,
+                "palegreen" if reason is None else "salmon",
+                (tile_x * tile_size, tile_y * tile_size, tile_size, tile_size),
+                width=3,
+            )
+        self.draw_text(
+            reason or "Click to place tower",
+            self.hint_font, "grey100", screen_width + 10, 155,
+        )
+
     def select_turret(self,mouse_pos):
         self.mouse_tile_x = mouse_pos[0] // tile_size
         self.mouse_tile_y = mouse_pos[1] // tile_size
@@ -125,7 +157,7 @@ class Level:
                         self.selected_turret = None
                         self.clear_selection()
                         if self.placing_turrets:
-                            if self.background.money >= buy_cost:
+                            if not self.game_over:
                                 self.create_tower(self.mouse_pos)
                         else:
                             self.selected_turret = self.select_turret(self.mouse_pos)
@@ -174,11 +206,7 @@ class Level:
                     self.placing_turrets = True
 
                 if self.placing_turrets:
-                    self.cursor_rect = load_image("towers/defence_pillbox.png").get_rect()
-                    self.cursor_pos = pygame.mouse.get_pos()
-                    self.cursor_rect.center = self.cursor_pos
-                    if self.cursor_pos[0] <= screen_width:
-                        self.screen.blit(load_image("towers/defence_pillbox.png"), self.cursor_rect)
+                    self.draw_placement_preview(pygame.mouse.get_pos())
                     if self.cancel_button.draw():
                         self.placing_turrets = False
                 if self.selected_turret:
