@@ -1,4 +1,29 @@
-This project is a tower defense developed as a project for our university, where we use two algorithm: dijkstra and breadth first.
+# Beehive
 
-How it's used?
-    We based our game in another project, from x github where the other programmer uses A* as the main algorithm for navigating the enemies, here we are making something diferent, we are trying to show how the different algorithms react in the same situation
+A classroom tower-defense game built with Pygame. The playable map sends
+enemies along Tiled waypoints. The project began as a graph-algorithm
+comparison; the current game uses a fixed route and does not expose an
+algorithm selector.
+
+## Run
+
+Install Python 3, then run:
+
+```sh
+python -m pip install -r requirements.txt
+python main.py
+```
+
+Select **Iniciar Jogo**. Click the pillbox icon, then click a buildable
+tile to place a tower. Select a placed tower to upgrade it if you have
+enough coins. Use the wave button to start a wave, hold fast-forward when
+needed, and press Escape to return to the menu.
+
+## Tests
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The tests set SDL's dummy display and audio drivers; they do not open
+a window or require a graphical session.
