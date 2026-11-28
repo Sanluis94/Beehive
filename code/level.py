@@ -92,6 +92,25 @@ class Level:
         for turret in self.turret_group:
             turret.selected = False
     
+    def finish_wave_if_ready(self):
+        if not self.level_started or not self.background.check_level_complete():
+            return False
+        if self.background.health <= 0:
+            self.game_over = True
+            self.game_outcome = -1
+            return True
+        self.background.money += level_complete_reward
+        self.level_started = False
+        if self.background.level >= total_levels:
+            self.game_over = True
+            self.game_outcome = 1
+            return True
+        self.background.level += 1
+        self.last_enemy_spawn = pygame.time.get_ticks()
+        self.background.reset_level()
+        self.background.process_enemies()
+        return True
+
     def level_1(self):
         while self.running:
   
@@ -142,13 +161,7 @@ class Level:
                             self.background.spawned_enemies += 1
                             self.last_enemy_spawn = pygame.time.get_ticks()
 
-                if self.background.check_level_complete():
-                    self.background.money += level_complete_reward
-                    self.background.level += 1
-                    self.level_started = False
-                    self.last_enemy_spawn = pygame.time.get_ticks()
-                    self.background.reset_level()
-                    self.background.process_enemies()
+                self.finish_wave_if_ready()
 
                 if self.selected_turret:
                     self.selected_turret.selected = True

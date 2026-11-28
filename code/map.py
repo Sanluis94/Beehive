@@ -47,8 +47,7 @@ class Map:
         random.shuffle(self.enemy_list)
 
     def check_level_complete(self):
-        if(self.killed_enemies + self.missed_enemies) == len(self.enemy_list):
-            return True
+        return bool(self.enemy_list) and self.killed_enemies + self.missed_enemies == len(self.enemy_list)
 
     def reset_level(self):
         self.enemy_list = []

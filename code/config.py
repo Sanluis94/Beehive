@@ -9,7 +9,9 @@ tile_size = 32
 
 health = 100
 money = 650
-total_levels = 3
+from enemy_data import Enemy_spawn_data
+
+total_levels = len(Enemy_spawn_data)
 
 screen_height = vertical_tile_number * tile_size
 screen_width = horizontal_tile_number * tile_size
