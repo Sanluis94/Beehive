@@ -20,25 +20,25 @@ class Enemy(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect.center = self.pos
 
-    def move(self,world):
-        if self.target_waypoint < len(self.waypoints):
+    def move(self, world):
+        budget = self.speed * world.game_speed
+        # Spend the movement budget across short segments, including repeated
+        # waypoints, without normalizing a zero vector.
+        while self.target_waypoint < len(self.waypoints):
             self.target = Vector2(self.waypoints[self.target_waypoint])
-            self.movement = self.target - self.pos
-        else:
-            self.kill()
-            world.health -= 1
-            world.missed_enemies += 1
-
-        dist = self.movement.length()
-
-        if dist >= (self.speed *world.game_speed):
-            self.pos += self.movement.normalize() * (self.speed *world.game_speed) 
-        else:
-            if dist != 0:
-                self.pos += self.movement.normalize() * dist
+            movement = self.target - self.pos
+            distance = movement.length()
+            if distance > budget:
+                self.pos += movement * (budget / distance)
+                self.rect.center = self.pos
+                return True
+            self.pos = self.target
+            budget -= distance
             self.target_waypoint += 1
-        
-        self.rect.center = self.pos
+        self.kill()
+        world.health -= 1
+        world.missed_enemies += 1
+        return False
 
     def rotate(self):
 
@@ -50,18 +50,15 @@ class Enemy(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect.center = self.pos
 
-    def check_alive(self,world):
+    def draw(self):
+        self.screen.blit(self.image, self.rect)
+
+    def update(self, world):
         if self.health <= 0:
             world.killed_enemies += 1
             world.money += kill_reward
             self.kill()
-        
-
-    def draw(self):
-        self.screen.blit(self.image,self.rect.center)
-
-    def update(self,world):
-        self.draw()
-        self.move(world)
-        self.rotate()
-        self.check_alive(world)
+            return
+        if self.move(world):
+            self.rotate()
+            self.draw()
