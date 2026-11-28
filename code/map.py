@@ -1,6 +1,7 @@
 import pygame
 from config import *
 import random
+from assets import load_image
 from enemy_data import Enemy_spawn_data
 
 class Map:
@@ -18,7 +19,7 @@ class Map:
         self.spawned_enemies = 0
         self.killed_enemies = 0
         self.missed_enemies = 0
-        self.background = pygame.image.load("./assets/levels/block_background.png")
+        self.background = load_image("levels/block_background.png")
         self.background = pygame.transform.scale(self.background,(screen_width,screen_height))
 
     def process_data(self):

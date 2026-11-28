@@ -1,5 +1,5 @@
 import pygame
-import json
+from assets import load_image, load_map
 from config import * 
 from tower import *
 from enemies import *
@@ -19,8 +19,7 @@ class Level:
         self.game_over = False
         self.game_outcome = 0 #-1 = lost & 1 = win
 
-        with open('./assets/mapa_1.tmj') as file:
-            self.world_data = json.load(file)
+        self.world_data = load_map("mapa_1.tmj")
 
         self.background = Map(self.world_data,self.screen)
         self.background.process_data()
@@ -28,26 +27,26 @@ class Level:
 
         self.enemy_images = {
 
-            "small":pygame.image.load("./assets/enemies/enemy_small.png"),
-            "medium":pygame.image.load("./assets/enemies/enemy_medium.png"),
-            "large":pygame.image.load("./assets/enemies/enemy_large.png")
+            "small":load_image("enemies/enemy_small.png"),
+            "medium":load_image("enemies/enemy_medium.png"),
+            "large":load_image("enemies/enemy_large.png")
                        
         }
 
         self.enemy_group = pygame.sprite.Group()
         self.turret_group = pygame.sprite.Group()
 
-        self.pillbox_button = Button(self.screen,screen_width + 30, 140 , pygame.image.load("./assets/towers/defence_pillbox.png"),True)
-        self.artillery_button = Button(self.screen,screen_width + 30, 180 , pygame.image.load("./assets/towers/defence_artillery.png"),True)
-        self.mines_button = Button(self.screen,screen_width + 30, 240 , pygame.image.load("./assets/towers/defence_mines.png"),True)
-        self.cancel_button = Button(self.screen,screen_width + 30, 180 , pygame.image.load("./assets/levels/cancel_button.png"),True)
-        self.upgrade_button = Button(self.screen,screen_width + 100, 180 , pygame.image.load("./assets/levels/upgrade_button.png"),True)
-        self.begin_button = Button(self.screen,screen_width + 100, 250 , pygame.image.load("./assets/levels/begin_button.png"),True)
-        self.restart_button = Button(self.screen,310, 300 , pygame.image.load("./assets/levels/restart_button.png"),True)
-        self.fast_forward_button = Button(self.screen,screen_width + 100, 250 , pygame.image.load("./assets/levels/fast_forward_button.png"),False)
-        self.return_button = Button(self.screen,screen_width + 200, 0 , pygame.image.load("./assets/levels/fast_forward_button.png"),False)
-        self.heart = pygame.image.load("./assets/levels/heart.png")
-        self.coin = pygame.image.load("./assets/levels/coin.png")
+        self.pillbox_button = Button(self.screen,screen_width + 30, 140 , load_image("towers/defence_pillbox.png"),True)
+        self.artillery_button = Button(self.screen,screen_width + 30, 180 , load_image("towers/defence_artillery.png"),True)
+        self.mines_button = Button(self.screen,screen_width + 30, 240 , load_image("towers/defence_mines.png"),True)
+        self.cancel_button = Button(self.screen,screen_width + 30, 180 , load_image("levels/cancel_button.png"),True)
+        self.upgrade_button = Button(self.screen,screen_width + 100, 180 , load_image("levels/upgrade_button.png"),True)
+        self.begin_button = Button(self.screen,screen_width + 100, 250 , load_image("levels/begin_button.png"),True)
+        self.restart_button = Button(self.screen,310, 300 , load_image("levels/restart_button.png"),True)
+        self.fast_forward_button = Button(self.screen,screen_width + 100, 250 , load_image("levels/fast_forward_button.png"),False)
+        self.return_button = Button(self.screen,screen_width + 200, 0 , load_image("levels/fast_forward_button.png"),False)
+        self.heart = load_image("levels/heart.png")
+        self.coin = load_image("levels/coin.png")
 
         self.text_font = pygame.font.SysFont("Consolas",24,bold=True)
         self.large_font = pygame.font.SysFont("Consolas",36)
@@ -78,7 +77,7 @@ class Level:
                 if (self.mouse_tile_x,self.mouse_tile_y) == (turret.tile_x, turret.tile_y):
                     self.free_space = False
             if self.free_space:
-                self.turret = Turret(self.screen,pygame.image.load("./assets/towers/defence_pillbox.png"),self.mouse_tile_x,self.mouse_tile_y)
+                self.turret = Turret(self.screen,load_image("towers/defence_pillbox.png"),self.mouse_tile_x,self.mouse_tile_y)
                 self.turret_group.add(self.turret)
                 self.background.money -= buy_cost
         
@@ -162,11 +161,11 @@ class Level:
                     pass
 
                 if self.placing_turrets:
-                    self.cursor_rect = pygame.image.load("./assets/towers/defence_pillbox.png").get_rect()
+                    self.cursor_rect = load_image("towers/defence_pillbox.png").get_rect()
                     self.cursor_pos = pygame.mouse.get_pos()
                     self.cursor_rect.center = self.cursor_pos
                     if self.cursor_pos[0] <= screen_width:
-                        self.screen.blit(pygame.image.load("./assets/towers/defence_pillbox.png"), self.cursor_rect)
+                        self.screen.blit(load_image("towers/defence_pillbox.png"), self.cursor_rect)
                     if self.cancel_button.draw():
                         self.placing_turrets = False
                 if self.selected_turret:
